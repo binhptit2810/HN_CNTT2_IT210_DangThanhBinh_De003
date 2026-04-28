@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Form Nhân viên</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 24px; }
+        label { display: block; margin-top: 12px; }
+        input, select { width: 320px; padding: 6px; }
+        .error { color: #c0392b; font-size: 0.9em; }
+        .actions { margin-top: 16px; }
+    </style>
+</head>
+<body>
+
+<h2 th:text="${employee.id == null ? 'Thêm mới nhân viên' : 'Cập nhật nhân viên'}"></h2>
+
+<form th:action="@{${formAction}}" th:object="${employee}" method="post">
+
+    <label>Họ và tên</label>
+    <input type="text" th:field="*{fullName}" placeholder="Nhập họ và tên">
+    <div class="error" th:errors="*{fullName}"></div>
+
+    <label>Chức vụ</label>
+    <select th:field="*{position}">
+        <option value="" disabled th:selected="${employee.position == null}">-- Chọn chức vụ --</option>
+        <option th:each="pos : ${positions}" th:value="${pos}" th:text="${pos.label}"></option>
+    </select>
+    <div class="error" th:errors="*{position}"></div>
+
+    <label>Lương (triệu VND)</label>
+    <input type="number" step="0.1" min="3" max="100" th:field="*{salary}">
+    <div class="error" th:errors="*{salary}"></div>
+
+    <label>Ngày vào làm</label>
+    <input type="date" th:field="*{hireDate}">
+    <div class="error" th:errors="*{hireDate}"></div>
+
+    <label>Email</label>
+    <input type="email" th:field="*{email}" placeholder="vd: example@gmail.com">
+    <div class="error" th:errors="*{email}"></div>
+
+    <input type="hidden" name="page" th:value="${page}">
+    <input type="hidden" name="sortField" th:value="${sortField}">
+    <input type="hidden" name="sortDir" th:value="${sortDir}">
+    <input type="hidden" name="keyword" th:value="${keyword}">
+
+    <div class="actions">
+        <button type="submit">Lưu</button>
+        <a th:href="@{/employees(page=${page}, sortField=${sortField}, sortDir=${sortDir}, keyword=${keyword})}">
+            Hủy
+        </a>
+    </div>
+</form>
+
+</body>
+</html>

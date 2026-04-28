@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Quản lý nhân viên</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 24px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+        th a { text-decoration: none; color: #333; }
+        .actions a, .actions button { margin-right: 6px; }
+        .empty { margin-top: 16px; color: #444; }
+        .toolbar { display: flex; gap: 12px; align-items: center; }
+        .pager { margin-top: 12px; }
+        .pager a { margin-right: 8px; }
+    </style>
+</head>
+<body>
+
+<h2>Danh sách nhân viên</h2>
+
+<div class="toolbar">
+    <a th:href="@{/employees/new}">Thêm mới</a>
+    <form method="get" th:action="@{/employees}">
+        <input type="text" name="keyword" placeholder="Tìm theo tên hoặc chức vụ" th:value="${keyword}">
+        <input type="hidden" name="sortField" th:value="${sortField}">
+        <input type="hidden" name="sortDir" th:value="${sortDir}">
+        <button type="submit">Tìm</button>
+    </form>
+</div>
+
+<div th:if="${#lists.isEmpty(employees)}" class="empty">
+    Chưa có nhân viên nào trong công ty.
+</div>
+
+<table th:if="${!#lists.isEmpty(employees)}">
+    <thead>
+    <tr>
+        <th>STT</th>
+        <th>
+            <a th:href="@{/employees(page=${currentPage}, sortField='fullName', sortDir=${sortField == 'fullName' ? reverseSortDir : 'asc'}, keyword=${keyword})}">
+                Họ và tên
+            </a>
+        </th>
+        <th>Chức vụ</th>
+        <th>
+            <a th:href="@{/employees(page=${currentPage}, sortField='salary', sortDir=${sortField == 'salary' ? reverseSortDir : 'asc'}, keyword=${keyword})}">
+                Lương (triệu)
+            </a>
+        </th>
+        <th>
+            <a th:href="@{/employees(page=${currentPage}, sortField='hireDate', sortDir=${sortField == 'hireDate' ? reverseSortDir : 'asc'}, keyword=${keyword})}">
+                Ngày vào làm
+            </a>
+        </th>
+        <th>Email</th>
+        <th>Thao tác</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="emp, iter : ${employees}">
+        <td th:text="${(currentPage - 1) * pageSize + iter.index + 1}"></td>
+        <td th:text="${emp.fullName}"></td>
+        <td th:text="${emp.position.label}"></td>
+        <td th:text="${#numbers.formatDecimal(emp.salary, 1, 'COMMA', 1, 'POINT')} + ' triệu'"></td>
+        <td th:text="${#temporals.format(emp.hireDate, 'dd/MM/yyyy')}"></td>
+        <td th:text="${emp.email}"></td>
+        <td class="actions">
+            <a th:href="@{/employees/{id}/edit(id=${emp.id}, page=${currentPage}, sortField=${sortField}, sortDir=${sortDir}, keyword=${keyword})}">
+                Sửa
+            </a>
+            <form th:action="@{/employees/{id}/delete(id=${emp.id})}" method="post" style="display:inline;"
+                  onsubmit="return confirm('Bạn chắc chắn muốn xóa nhân viên này?');">
+                <input type="hidden" name="page" th:value="${currentPage}">
+                <input type="hidden" name="sortField" th:value="${sortField}">
+                <input type="hidden" name="sortDir" th:value="${sortDir}">
+                <input type="hidden" name="keyword" th:value="${keyword}">
+                <button type="submit">Xóa</button>
+            </form>
+        </td>
+    </tr>
+    </tbody>
+</table>
+
+<div class="pager" th:if="${totalPages > 0}">
+    <a th:if="${currentPage > 1}"
+       th:href="@{/employees(page=${currentPage - 1}, sortField=${sortField}, sortDir=${sortDir}, keyword=${keyword})}">
+        Trang trước
+    </a>
+    <a th:if="${currentPage < totalPages}"
+       th:href="@{/employees(page=${currentPage + 1}, sortField=${sortField}, sortDir=${sortDir}, keyword=${keyword})}">
+        Trang sau
+    </a>
+    <span th:text="${'Trang ' + currentPage + ' / ' + totalPages}"></span>
+</div>
+
+</body>
+</html>
